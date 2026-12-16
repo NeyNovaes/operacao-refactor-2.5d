@@ -1,0 +1,12 @@
+Instruções por tick (callgrind) · 2026-12-16 20:39:43 · valgrind valgrind-3.22.0
+versão      Ir (20000 ticks) Ir (60000 ticks)        Ir/tick
+A                    82100986        233983237         3797.1
+B                    82630514        235531931         3822.5
+
+B/A: +0.67% instruções por tick (A=baseline, B=refatorado)
+
+versão      StepInternal Ir N1 StepInternal Ir N2       Ir/chamada
+A                      77743441          229063441           3783.0
+B                      78270726          230550726           3807.0
+
+StepInternal B/A: +24.0 instruções por tick (+0.63%)

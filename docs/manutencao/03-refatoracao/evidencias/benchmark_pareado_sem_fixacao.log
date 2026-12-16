@@ -1,0 +1,30 @@
+Experimento pareado · 2026-12-16 20:20:14 · 10 pares · 12 CPUs
+
+par  ordem      Go ns/op      PONS ns
+1    A             444.0       936.62
+1    B             419.0       899.48
+2    B             479.7      1085.70
+2    A             643.1      1096.17
+3    A             519.7       910.14
+3    B             458.6      1027.71
+4    B             388.8       724.44
+4    A             388.8       633.79
+5    A             372.0       634.53
+5    B             389.9       851.99
+6    B             491.1       727.62
+6    A             389.1       636.30
+7    A             453.9      1127.41
+7    B             414.3       981.04
+8    B             446.3       864.65
+8    A             429.6       810.64
+9    A             390.4       777.70
+9    B             451.1       994.65
+10   B             465.7      1014.83
+10   A             337.2       616.73
+
+métrica (mediana)              A baseline    B refator       B/A
+Go StepInternal ns/op               410.0        448.7      9.4%
+PONS (Go+ABI+Rust) ns               794.2        940.3     18.4%
+Go média ns/op                      436.8        440.4
+PONS média ns                       818.0        917.2
+Orçamento de quadro a 60 Hz: 16.666.667 ns

@@ -1,0 +1,249 @@
+
+[1;36m══════ Operação Refactor 2.5D · refatorado · 2026-12-16 20:14:30 ══════[0m
+Código: /root/work/atual
+go version go1.27.5 linux/amd64
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+
+[1;36m══════ Testes Go (race detector, verboso) ══════[0m
+=== RUN   TestComboAirAndCoyote
+--- PASS: TestComboAirAndCoyote (0.00s)
+=== RUN   TestEvadeCancel
+--- PASS: TestEvadeCancel (0.00s)
+=== RUN   TestGuardBufferAndCounter
+--- PASS: TestGuardBufferAndCounter (0.00s)
+=== RUN   TestPressureAndLaunch
+--- PASS: TestPressureAndLaunch (0.00s)
+=== RUN   TestGoldenTrace
+--- PASS: TestGoldenTrace (0.20s)
+=== RUN   TestGoldenDeterminism
+--- PASS: TestGoldenDeterminism (0.38s)
+=== RUN   TestSnapshotABILayout
+--- PASS: TestSnapshotABILayout (0.00s)
+=== RUN   TestZeroAllocHotPath
+--- PASS: TestZeroAllocHotPath (0.01s)
+=== RUN   TestParryTriggersStunAndHitstop
+--- PASS: TestParryTriggersStunAndHitstop (0.00s)
+=== RUN   TestAscendVerticalTraversal
+--- PASS: TestAscendVerticalTraversal (0.00s)
+=== RUN   TestMovementStatesAndAnimationFrames
+--- PASS: TestMovementStatesAndAnimationFrames (0.00s)
+=== RUN   TestCompleteJourney
+--- PASS: TestCompleteJourney (0.02s)
+=== RUN   TestPauseAndGifts
+--- PASS: TestPauseAndGifts (0.00s)
+=== RUN   TestEnemyKillsAndRestart
+--- PASS: TestEnemyKillsAndRestart (0.01s)
+=== RUN   TestElixirOnce
+--- PASS: TestElixirOnce (0.00s)
+PASS
+ok  	poliglota-25d/simcore	1.640s
+[1;32m✔ Testes Go (race detector, verboso)[0m
+
+[1;36m══════ Cobertura ══════[0m
+ok  	poliglota-25d/simcore	0.057s	coverage: 95.4% of statements
+[1;32m✔ Cobertura[0m
+
+[1;36m══════ Golden + determinismo ══════[0m
+=== RUN   TestGoldenTrace
+--- PASS: TestGoldenTrace (0.01s)
+=== RUN   TestGoldenDeterminism
+--- PASS: TestGoldenDeterminism (0.03s)
+PASS
+ok  	poliglota-25d/simcore	0.047s
+[1;32m✔ Golden + determinismo[0m
+
+[1;36m══════ Benchmark SimStep (10 rodadas) ══════[0m
+goos: linux
+goarch: amd64
+pkg: poliglota-25d/simcore
+cpu: 11th Gen Intel(R) Core(TM) i5-11400 @ 2.60GHz
+BenchmarkSimStep60Hz-12    	 3299574	       353.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3432398	       355.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2586931	       458.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3035265	       401.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2961088	       440.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2795745	       403.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2710620	       397.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3032749	       394.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3068589	       401.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3083964	       385.3 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	poliglota-25d/simcore	17.086s
+[1;32m✔ Benchmark SimStep (10 rodadas)[0m
+
+[1;36m══════ Build libsimcore (Go c-shared) ══════[0m
+mkdir -p build
+cd simcore && CGO_ENABLED=1 go build \
+	-buildmode=c-shared -trimpath -ldflags="-s -w" \
+	-o ../build/libsimcore.so .
+[1;32m✔ Build libsimcore (Go c-shared)[0m
+
+[1;36m══════ Testes Rust: contrato FFI + controles ══════[0m
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling once_cell v1.21.4
+   Compiling log v0.4.35
+   Compiling libc v0.2.191
+   Compiling rustix v1.1.6
+   Compiling pkg-config v0.3.34
+   Compiling linux-raw-sys v0.12.1
+   Compiling smallvec v1.16.6
+   Compiling libloading v0.8.9
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling dlib v0.5.3
+   Compiling cfg_aliases v0.1.1
+   Compiling memchr v2.8.4
+   Compiling downcast-rs v1.2.1
+   Compiling thiserror v1.0.69
+   Compiling scoped-tls v1.0.1
+   Compiling cc v1.14.0
+   Compiling wayland-client v0.31.15
+   Compiling zerocopy v0.8.66
+   Compiling wayland-sys v0.31.11
+   Compiling getrandom v0.4.4
+   Compiling version_check v0.9.5
+   Compiling autocfg v1.5.2
+   Compiling ahash v0.8.17
+   Compiling rustix v0.38.44
+   Compiling arrayvec v0.7.9
+   Compiling quick-xml v0.41.0
+   Compiling parking_lot_core v0.9.12
+   Compiling simd-adler32 v0.3.10
+   Compiling num-traits v0.2.19
+   Compiling linux-raw-sys v0.4.15
+   Compiling ash v0.37.3+1.3.251
+   Compiling equivalent v1.0.3
+   Compiling khronos-egl v6.0.0
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling hashbrown v0.17.2
+   Compiling scopeguard v1.2.0
+   Compiling adler2 v2.0.1
+   Compiling unicode-width v0.1.14
+   Compiling slab v0.4.12
+   Compiling wayland-scanner v0.31.11
+   Compiling crc32fast v1.5.6
+   Compiling allocator-api2 v0.2.22
+   Compiling termcolor v1.4.1
+   Compiling bit-vec v0.6.3
+   Compiling indexmap v2.15.0
+   Compiling wayland-backend v0.3.17
+   Compiling bit-set v0.5.3
+   Compiling codespan-reporting v0.11.1
+   Compiling lock_api v0.4.14
+   Compiling wgpu-hal v0.19.5
+   Compiling spirv v0.3.0+sdk-1.3.268.0
+   Compiling gpu-alloc-types v0.3.1
+   Compiling gpu-descriptor-types v0.1.2
+   Compiling libloading v0.7.4
+   Compiling strict-num v0.1.1
+   Compiling xcursor v0.3.12
+   Compiling smithay-client-toolkit v0.18.1
+   Compiling hexf-parse v0.2.1
+   Compiling unicode-xid v0.2.6
+   Compiling xkeysym v0.2.1
+   Compiling cursor-icon v1.2.0
+   Compiling arrayref v0.3.9
+   Compiling rustc-hash v1.1.0
+   Compiling raw-window-handle v0.6.2
+   Compiling ttf-parser v0.25.1
+   Compiling gpu-alloc v0.6.2
+   Compiling parking_lot v0.12.5
+   Compiling thiserror-impl v1.0.69
+   Compiling bytemuck_derive v1.12.1
+   Compiling memmap2 v0.9.12
+   Compiling miniz_oxide v0.9.1
+   Compiling x11-dl v2.21.0
+   Compiling wgpu-core v0.19.4
+   Compiling wgpu-types v0.19.2
+   Compiling profiling v1.0.18
+   Compiling renderdoc-sys v1.1.0
+   Compiling glow v0.13.1
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling naga v0.19.2
+   Compiling flate2 v1.1.11
+   Compiling bytemuck v1.25.2
+   Compiling hashbrown v0.14.5
+   Compiling tiny-skia-path v0.11.4
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling owned_ttf_parser v0.25.3
+   Compiling gpu-descriptor v0.2.4
+   Compiling ab_glyph v0.2.33
+   Compiling tiny-skia v0.11.4
+   Compiling wgpu v0.19.4
+   Compiling winit v0.29.15
+   Compiling polling v3.12.0
+   Compiling gethostname v1.1.0
+   Compiling pxfm v0.2.2
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling x11rb-protocol v0.13.2
+   Compiling calloop v0.12.4
+   Compiling png v0.18.1
+   Compiling wayland-csd-frame v0.3.0
+   Compiling moxcms v0.8.2
+   Compiling xkbcommon-dl v0.4.2
+   Compiling static_assertions v1.1.0
+   Compiling smol_str v0.2.2
+   Compiling host_renderer v0.1.0 (/root/work/atual/host_renderer)
+   Compiling wayland-protocols v0.31.2
+   Compiling wayland-cursor v0.31.14
+   Compiling calloop-wayland-source v0.2.0
+   Compiling percent-encoding v2.3.2
+   Compiling byteorder-lite v0.1.0
+   Compiling pollster v0.3.0
+   Compiling image v0.25.10
+   Compiling wayland-protocols-wlr v0.2.0
+   Compiling wayland-protocols-plasma v0.2.0
+   Compiling sctk-adwaita v0.8.3
+   Compiling x11rb v0.13.2
+    Finished `release` profile [optimized] target(s) in 2m 43s
+     Running unittests src/main.rs (target/release/build/host_renderer/bec22bf97e8635be/out/host_renderer-bec22bf97e8635be)
+
+running 3 tests
+test controls::tests::each_key_sends_at_most_one_bit ... ok
+test controls::tests::every_simulation_bit_is_reachable_from_the_keyboard ... ok
+test controls::tests::unrelated_keys_send_nothing ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ffi_contract.rs (target/release/build/host_renderer/47d10e7b07d81c6b/out/ffi_contract-47d10e7b07d81c6b)
+
+running 1 test
+PONS_LAYOUT_PASS
+PONS_INVALID_ARGUMENTS_PASS
+PONS_ENTITY_COUNT: 39
+PONS_CAPACITY_PASS: 1, returned=1
+PONS_CAPACITY_PASS: 4, returned=4
+PONS_CAPACITY_PASS: 16, returned=16
+PONS_CAPACITY_PASS: 32, returned=32
+PONS_CAPACITY_PASS: 64, returned=39
+PONS_CAPACITY_PASS: 256, returned=39
+PONS_ROUND_1: 1112.20 ns/op
+PONS_ROUND_2: 1069.82 ns/op
+PONS_ROUND_3: 1076.80 ns/op
+PONS_ROUND_4: 1031.28 ns/op
+PONS_ROUND_5: 1053.88 ns/op
+PONS_ROUND_6: 1009.60 ns/op
+PONS_ROUND_7: 1045.62 ns/op
+PONS_ROUND_8: 1011.98 ns/op
+PONS_ROUND_9: 1170.72 ns/op
+PONS_ROUND_10: 1182.83 ns/op
+PONS_MEAN_NS: 1076.48
+PONS_MEDIAN_NS: 1061.85
+PONS_MIN_NS: 1009.60
+PONS_MAX_NS: 1182.83
+PONS_NATIVE_FFI_PASS
+test native_ffi_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+[1;32m✔ Testes Rust: contrato FFI + controles[0m
+
+[1;36m══════ Resultado: 0 etapa(s) com falha ══════[0m
+Log salvo em: /mnt/c/Users/Ney Novaes/Documents/Projetos/Atividade Final MSI/robin_remy_toy_factory/docs/manutencao/03-refatoracao/evidencias/refatorado.log

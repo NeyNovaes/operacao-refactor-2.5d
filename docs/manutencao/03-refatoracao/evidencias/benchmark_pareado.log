@@ -1,0 +1,56 @@
+Experimento pareado · 2026-12-16 20:26:08 · 20 pares · 12 CPUs
+Processo fixado no núcleo 3, GOMAXPROCS=1
+
+par  ordem      Go ns/op      PONS ns
+1    A             363.9       592.36
+1    B             466.0      1760.92
+2    B              1049      2429.28
+2    A              1057      1908.81
+3    A             915.1       795.52
+3    B             425.2       731.28
+4    B             908.9      1613.08
+4    A             405.1       735.76
+5    A             837.6      2171.99
+5    B              1099      1816.76
+6    B             403.2       700.75
+6    A             370.9       663.30
+7    A             416.0       808.55
+7    B             427.5       780.24
+8    B             426.4      2831.80
+8    A              1310      1246.32
+9    A             388.5       594.59
+9    B             612.4       818.50
+10   B             970.6      2988.94
+10   A             405.6       766.89
+11   A             386.4       781.34
+11   B             852.4      2517.49
+12   B             390.4       734.43
+12   A             392.6       752.55
+13   A             898.5      2109.04
+13   B             879.8      2190.47
+14   B             883.1      1864.60
+14   A             406.3       681.62
+15   A             399.0       746.40
+15   B             872.4      2837.27
+16   B              1148      2364.34
+16   A              1075      2218.39
+17   A             492.2       717.37
+17   B             432.9       731.07
+18   B             886.2      2363.82
+18   A              1122      2305.12
+19   A             952.5      2058.29
+19   B             805.7       942.45
+20   B             430.0       849.39
+20   A             519.4       795.00
+
+métrica (mediana)              A baseline    B refator       B/A
+Go StepInternal ns/op               454.1        829.0     82.6%
+PONS (Go+ABI+Rust) ns               788.2       1788.8    127.0%
+Go média ns/op                      655.7        718.5
+PONS média ns                      1172.5       1693.3
+
+Teste do sinal (pares em que B foi mais lento que A):
+  Go:   11 de 20
+  PONS: 15 de 20
+  (com 20 pares, só há evidência de diferença a 5% se o placar for <= 5 ou >= 15)
+Orçamento de quadro a 60 Hz: 16.666.667 ns

@@ -1,0 +1,144 @@
+
+[1;36m══════ Operação Refactor 2.5D · santuarios · 2026-12-16 20:43:18 ══════[0m
+Código: /root/work/atual
+go version go1.27.5 linux/amd64
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+
+[1;36m══════ Testes Go (race detector, verboso) ══════[0m
+=== RUN   TestShrinesArePublishedInTheSnapshot
+--- PASS: TestShrinesArePublishedInTheSnapshot (0.00s)
+=== RUN   TestShrineActivationIsIdempotent
+--- PASS: TestShrineActivationIsIdempotent (0.00s)
+=== RUN   TestShrineProgressIsMonotonic
+--- PASS: TestShrineProgressIsMonotonic (0.00s)
+=== RUN   TestRespawnRestoresSavedProgress
+--- PASS: TestRespawnRestoresSavedProgress (0.00s)
+=== RUN   TestRespawnIsIdempotent
+--- PASS: TestRespawnIsIdempotent (0.00s)
+=== RUN   TestVictoryRestartIgnoresShrines
+--- PASS: TestVictoryRestartIgnoresShrines (0.00s)
+=== RUN   TestShrinePathsDoNotAllocate
+--- PASS: TestShrinePathsDoNotAllocate (0.01s)
+=== RUN   TestLegacyEntitiesUnchangedWithoutShrines
+--- PASS: TestLegacyEntitiesUnchangedWithoutShrines (0.08s)
+=== RUN   TestComboAirAndCoyote
+--- PASS: TestComboAirAndCoyote (0.00s)
+=== RUN   TestEvadeCancel
+--- PASS: TestEvadeCancel (0.00s)
+=== RUN   TestGuardBufferAndCounter
+--- PASS: TestGuardBufferAndCounter (0.00s)
+=== RUN   TestPressureAndLaunch
+--- PASS: TestPressureAndLaunch (0.00s)
+=== RUN   TestGoldenTrace
+--- PASS: TestGoldenTrace (0.18s)
+=== RUN   TestGoldenDeterminism
+--- PASS: TestGoldenDeterminism (0.43s)
+=== RUN   TestSnapshotABILayout
+--- PASS: TestSnapshotABILayout (0.00s)
+=== RUN   TestZeroAllocHotPath
+--- PASS: TestZeroAllocHotPath (0.01s)
+=== RUN   TestParryTriggersStunAndHitstop
+--- PASS: TestParryTriggersStunAndHitstop (0.00s)
+=== RUN   TestAscendVerticalTraversal
+--- PASS: TestAscendVerticalTraversal (0.00s)
+=== RUN   TestMovementStatesAndAnimationFrames
+--- PASS: TestMovementStatesAndAnimationFrames (0.00s)
+=== RUN   TestCompleteJourney
+--- PASS: TestCompleteJourney (0.02s)
+=== RUN   TestPauseAndGifts
+--- PASS: TestPauseAndGifts (0.00s)
+=== RUN   TestEnemyKillsAndRestart
+--- PASS: TestEnemyKillsAndRestart (0.01s)
+=== RUN   TestElixirOnce
+--- PASS: TestElixirOnce (0.00s)
+PASS
+ok  	poliglota-25d/simcore	1.765s
+[1;32m✔ Testes Go (race detector, verboso)[0m
+
+[1;36m══════ Cobertura ══════[0m
+ok  	poliglota-25d/simcore	0.071s	coverage: 95.9% of statements
+[1;32m✔ Cobertura[0m
+
+[1;36m══════ Golden + determinismo ══════[0m
+=== RUN   TestGoldenTrace
+--- PASS: TestGoldenTrace (0.02s)
+=== RUN   TestGoldenDeterminism
+--- PASS: TestGoldenDeterminism (0.03s)
+PASS
+ok  	poliglota-25d/simcore	0.054s
+[1;32m✔ Golden + determinismo[0m
+
+[1;36m══════ Benchmark SimStep (10 rodadas) ══════[0m
+goos: linux
+goarch: amd64
+pkg: poliglota-25d/simcore
+cpu: 11th Gen Intel(R) Core(TM) i5-11400 @ 2.60GHz
+BenchmarkSimStep60Hz-12    	 2702786	       442.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2565172	       437.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2635311	       439.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2750463	       442.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2733796	       421.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2988097	       403.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2828122	       411.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2867599	       418.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2852596	       448.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 2420805	       449.5 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	poliglota-25d/simcore	16.267s
+[1;32m✔ Benchmark SimStep (10 rodadas)[0m
+
+[1;36m══════ Build libsimcore (Go c-shared) ══════[0m
+mkdir -p build
+cd simcore && CGO_ENABLED=1 go build \
+	-buildmode=c-shared -trimpath -ldflags="-s -w" \
+	-o ../build/libsimcore.so .
+[1;32m✔ Build libsimcore (Go c-shared)[0m
+
+[1;36m══════ Testes Rust: contrato FFI + controles ══════[0m
+   Compiling host_renderer v0.1.0 (/root/work/atual/host_renderer)
+    Finished `release` profile [optimized] target(s) in 49.96s
+     Running unittests src/main.rs (target/release/build/host_renderer/bec22bf97e8635be/out/host_renderer-bec22bf97e8635be)
+
+running 3 tests
+test controls::tests::each_key_sends_at_most_one_bit ... ok
+test controls::tests::unrelated_keys_send_nothing ... ok
+test controls::tests::every_simulation_bit_is_reachable_from_the_keyboard ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ffi_contract.rs (target/release/build/host_renderer/47d10e7b07d81c6b/out/ffi_contract-47d10e7b07d81c6b)
+
+running 1 test
+PONS_LAYOUT_PASS
+PONS_INVALID_ARGUMENTS_PASS
+PONS_ENTITY_COUNT: 42
+PONS_CAPACITY_PASS: 1, returned=1
+PONS_CAPACITY_PASS: 4, returned=4
+PONS_CAPACITY_PASS: 16, returned=16
+PONS_CAPACITY_PASS: 32, returned=32
+PONS_CAPACITY_PASS: 64, returned=42
+PONS_CAPACITY_PASS: 256, returned=42
+PONS_ROUND_1: 828.52 ns/op
+PONS_ROUND_2: 912.43 ns/op
+PONS_ROUND_3: 929.99 ns/op
+PONS_ROUND_4: 814.89 ns/op
+PONS_ROUND_5: 750.15 ns/op
+PONS_ROUND_6: 820.06 ns/op
+PONS_ROUND_7: 772.69 ns/op
+PONS_ROUND_8: 789.18 ns/op
+PONS_ROUND_9: 846.87 ns/op
+PONS_ROUND_10: 805.71 ns/op
+PONS_MEAN_NS: 827.05
+PONS_MEDIAN_NS: 817.48
+PONS_MIN_NS: 750.15
+PONS_MAX_NS: 929.99
+PONS_NATIVE_FFI_PASS
+test native_ffi_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+[1;32m✔ Testes Rust: contrato FFI + controles[0m
+
+[1;36m══════ Resultado: 0 etapa(s) com falha ══════[0m
+Log salvo em: /mnt/c/Users/Ney Novaes/Documents/Projetos/Atividade Final MSI/robin_remy_toy_factory/docs/manutencao/03-refatoracao/evidencias/santuarios.log

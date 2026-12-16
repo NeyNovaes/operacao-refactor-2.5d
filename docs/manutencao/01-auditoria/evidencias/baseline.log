@@ -1,0 +1,137 @@
+
+[1;36m══════ Operação Refactor 2.5D · baseline · 2026-12-16 20:12:16 ══════[0m
+Código: /root/work/baseline
+go version go1.27.5 linux/amd64
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+
+[1;36m══════ Gerar golden no baseline ══════[0m
+=== RUN   TestGoldenTrace
+    golden_test.go:165: golden atualizado: testdata/golden_trace.txt
+    golden_test.go:167: locomocao_e_combate hash=9c2d1b2c37023ff0 ticks=379 player_x=206.000 player_y=532.000 hp=100 xp=0 potions=3 mode=0
+    golden_test.go:167: aliado_menu_elixir_cinematica hash=f2792fa268dc1a2a ticks=1420 player_x=356.667 player_y=532.000 hp=100 xp=0 potions=4 mode=0
+    golden_test.go:167: derrota_e_reinicio hash=036b6f4218690f37 ticks=1696 player_x=270.000 player_y=532.000 hp=100 xp=0 potions=3 mode=0
+    golden_test.go:167: jornada_completa hash=36b1e7dcb8ff3306 ticks=4000 player_x=4019.218 player_y=532.000 hp=99 xp=200 potions=4 mode=0
+--- PASS: TestGoldenTrace (0.01s)
+PASS
+ok  	poliglota-25d/simcore	0.016s
+[1;32m✔ Gerar golden no baseline[0m
+
+[1;36m══════ Testes Go (race detector, verboso) ══════[0m
+=== RUN   TestComboAirAndCoyote
+--- PASS: TestComboAirAndCoyote (0.00s)
+=== RUN   TestEvadeCancel
+--- PASS: TestEvadeCancel (0.00s)
+=== RUN   TestGuardBufferAndCounter
+--- PASS: TestGuardBufferAndCounter (0.00s)
+=== RUN   TestPressureAndLaunch
+--- PASS: TestPressureAndLaunch (0.00s)
+=== RUN   TestGoldenTrace
+--- PASS: TestGoldenTrace (0.15s)
+=== RUN   TestGoldenDeterminism
+--- PASS: TestGoldenDeterminism (0.29s)
+=== RUN   TestSnapshotABILayout
+--- PASS: TestSnapshotABILayout (0.00s)
+=== RUN   TestZeroAllocHotPath
+--- PASS: TestZeroAllocHotPath (0.01s)
+=== RUN   TestParryTriggersStunAndHitstop
+--- PASS: TestParryTriggersStunAndHitstop (0.00s)
+=== RUN   TestAscendVerticalTraversal
+--- PASS: TestAscendVerticalTraversal (0.00s)
+=== RUN   TestMovementStatesAndAnimationFrames
+--- PASS: TestMovementStatesAndAnimationFrames (0.00s)
+=== RUN   TestCompleteJourney
+--- PASS: TestCompleteJourney (0.01s)
+=== RUN   TestPauseAndGifts
+--- PASS: TestPauseAndGifts (0.00s)
+=== RUN   TestEnemyKillsAndRestart
+--- PASS: TestEnemyKillsAndRestart (0.01s)
+=== RUN   TestElixirOnce
+--- PASS: TestElixirOnce (0.00s)
+PASS
+ok  	poliglota-25d/simcore	1.479s
+[1;32m✔ Testes Go (race detector, verboso)[0m
+
+[1;36m══════ Cobertura ══════[0m
+ok  	poliglota-25d/simcore	0.049s	coverage: 94.6% of statements
+[1;32m✔ Cobertura[0m
+
+[1;36m══════ Golden + determinismo ══════[0m
+=== RUN   TestGoldenTrace
+--- PASS: TestGoldenTrace (0.01s)
+=== RUN   TestGoldenDeterminism
+--- PASS: TestGoldenDeterminism (0.03s)
+PASS
+ok  	poliglota-25d/simcore	0.042s
+[1;32m✔ Golden + determinismo[0m
+
+[1;36m══════ Benchmark SimStep (10 rodadas) ══════[0m
+goos: linux
+goarch: amd64
+pkg: poliglota-25d/simcore
+cpu: 11th Gen Intel(R) Core(TM) i5-11400 @ 2.60GHz
+BenchmarkSimStep60Hz-12    	 3618934	       342.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3576805	       331.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3649792	       345.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3531429	       336.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3550712	       346.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3288283	       344.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3264913	       344.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3516757	       349.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3442998	       343.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimStep60Hz-12    	 3618253	       344.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	poliglota-25d/simcore	15.516s
+[1;32m✔ Benchmark SimStep (10 rodadas)[0m
+
+[1;36m══════ Build libsimcore (Go c-shared) ══════[0m
+mkdir -p build
+cd simcore && CGO_ENABLED=1 go build \
+	-buildmode=c-shared -trimpath -ldflags="-s -w" \
+	-o ../build/libsimcore.so .
+[1;32m✔ Build libsimcore (Go c-shared)[0m
+
+[1;36m══════ Testes Rust: contrato FFI + controles ══════[0m
+   Compiling host_renderer v0.1.0 (/root/work/baseline/host_renderer)
+    Finished `release` profile [optimized] target(s) in 32.78s
+     Running unittests src/main.rs (target/release/build/host_renderer/bec22bf97e8635be/out/host_renderer-bec22bf97e8635be)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ffi_contract.rs (target/release/build/host_renderer/47d10e7b07d81c6b/out/ffi_contract-47d10e7b07d81c6b)
+
+running 1 test
+PONS_LAYOUT_PASS
+PONS_INVALID_ARGUMENTS_PASS
+PONS_ENTITY_COUNT: 39
+PONS_CAPACITY_PASS: 1, returned=1
+PONS_CAPACITY_PASS: 4, returned=4
+PONS_CAPACITY_PASS: 16, returned=16
+PONS_CAPACITY_PASS: 32, returned=32
+PONS_CAPACITY_PASS: 64, returned=39
+PONS_CAPACITY_PASS: 256, returned=39
+PONS_ROUND_1: 641.22 ns/op
+PONS_ROUND_2: 654.01 ns/op
+PONS_ROUND_3: 686.84 ns/op
+PONS_ROUND_4: 690.49 ns/op
+PONS_ROUND_5: 693.29 ns/op
+PONS_ROUND_6: 708.50 ns/op
+PONS_ROUND_7: 823.97 ns/op
+PONS_ROUND_8: 644.31 ns/op
+PONS_ROUND_9: 673.08 ns/op
+PONS_ROUND_10: 672.41 ns/op
+PONS_MEAN_NS: 688.81
+PONS_MEDIAN_NS: 679.96
+PONS_MIN_NS: 641.22
+PONS_MAX_NS: 823.97
+PONS_NATIVE_FFI_PASS
+test native_ffi_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+[1;32m✔ Testes Rust: contrato FFI + controles[0m
+
+[1;36m══════ Resultado: 0 etapa(s) com falha ══════[0m
+Log salvo em: /mnt/c/Users/Ney Novaes/Documents/Projetos/Atividade Final MSI/robin_remy_toy_factory/docs/manutencao/01-auditoria/evidencias/baseline.log
