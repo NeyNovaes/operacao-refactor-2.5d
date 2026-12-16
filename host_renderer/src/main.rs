@@ -3,9 +3,12 @@
 // POLIGLOTA_NUBES_02_V1
 // POLIGLOTA_AVIS_03_V1
 mod avis;
-// One native procedural sky pass; no assets or simulation ticks.
+// Native atmosphere and optional integrated simulation.
 mod argus;
 mod argus_gpu;
+mod convergence;
+#[allow(dead_code)]
+mod ffi;
 use std::{sync::Arc, time::Instant};
 use wgpu::util::DeviceExt;
 use winit::{
@@ -168,11 +171,19 @@ fn main() {
     let mut bird_enabled = true;
     let mut camera_time = 0.0f32;
     let mut last_tick = start;
-    eprintln!("AVIS_READY: assets=2 textures=2 entities=1 draw_calls=2 sim_ticks=0 passes=1");
+    eprintln!("AVIS_READY: assets=2 textures=2 atlas_bytes=75497472");
     let mut first_frame = true;
 
     let mut argus = argus::Argus::new();
     let mut gpu_probe = argus_gpu::GpuProbe::new(&device, &queue);
+    let smoke = std::env::var_os("CONVERGENCE_SMOKE").is_some();
+    assert!(
+        !(smoke && argus.is_some()),
+        "Smoke and ARGUS are separate experiments"
+    );
+    let integrated = std::env::var("CONVERGENCE").map_or(argus.is_none(), |v| v == "1");
+    assert!(!smoke || integrated, "Smoke requires CONVERGENCE=1");
+    let mut world = integrated.then(|| convergence::World::new(&device, config.format, smoke));
 
     if let Some(probe) = argus.as_ref() {
         clouds_enabled = probe.case & 1 != 0;
@@ -186,7 +197,7 @@ fn main() {
             if matches!(&event, Event::AboutToWait)
                 && size.width > 0
                 && size.height > 0
-                && camera_motion
+                && (camera_motion || world.is_some())
             {
                 window.request_redraw();
             }
@@ -229,6 +240,24 @@ fn main() {
                         eprintln!("AVIS: {}", if bird_enabled { "ON" } else { "OFF" });
                         window.request_redraw();
                     }
+                    WindowEvent::Focused(false) => {
+                        if let Some(w) = world.as_mut() {
+                            w.clear_input();
+                        }
+                    }
+                    WindowEvent::KeyboardInput { event, .. } => {
+                        if let Some(w) = world.as_mut() {
+                            let bit = match event.physical_key {
+                                PhysicalKey::Code(KeyCode::ArrowLeft) => ffi::INPUT_LEFT,
+                                PhysicalKey::Code(KeyCode::ArrowRight) => ffi::INPUT_RIGHT,
+                                PhysicalKey::Code(KeyCode::ArrowUp) => ffi::INPUT_JUMP,
+                                _ => 0,
+                            };
+                            if bit != 0 {
+                                w.key(bit, event.state == ElementState::Pressed);
+                            }
+                        }
+                    }
                     WindowEvent::Resized(s) => {
                         size = s;
                         if size.width > 0 && size.height > 0 {
@@ -262,6 +291,9 @@ fn main() {
                             camera_time += (now - last_tick).as_secs_f32().min(0.05);
                         }
                         last_tick = now;
+                        if let Some(w) = world.as_mut() {
+                            w.update(&queue, now, config.width as f32 / config.height as f32);
+                        }
                         let camera = [
                             config.width as f32 / config.height as f32,
                             0.055 * (camera_time * 0.22).sin(),
@@ -302,6 +334,9 @@ fn main() {
                             if bird_enabled {
                                 bird.draw(&mut pass);
                             }
+                            if let Some(w) = world.as_ref() {
+                                w.draw(&mut pass);
+                            }
                         }
                         if let Some(p) = gpu_probe.as_mut() {
                             p.capture(&mut encoder);
@@ -309,6 +344,11 @@ fn main() {
                         queue.submit(std::iter::once(encoder.finish()));
                         let argus_submitted = Instant::now();
                         frame.present();
+                        if world.as_ref().is_some_and(|w| w.smoke_done()) {
+                            elwt.exit();
+                        } else if world.is_some() && argus.is_none() {
+                            window.request_redraw();
+                        }
 
                         if let Some(probe) = argus.as_mut() {
                             let before = probe.sample_count();
