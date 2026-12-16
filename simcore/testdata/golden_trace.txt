@@ -1,0 +1,4 @@
+locomocao_e_combate hash=9c2d1b2c37023ff0 ticks=379 player_x=206.000 player_y=532.000 hp=100 xp=0 potions=3 mode=0
+aliado_menu_elixir_cinematica hash=f2792fa268dc1a2a ticks=1420 player_x=356.667 player_y=532.000 hp=100 xp=0 potions=4 mode=0
+derrota_e_reinicio hash=036b6f4218690f37 ticks=1696 player_x=270.000 player_y=532.000 hp=100 xp=0 potions=3 mode=0
+jornada_completa hash=5d8fc631d6305151 ticks=4000 player_x=4016.899 player_y=532.000 hp=99 xp=200 potions=4 mode=0
