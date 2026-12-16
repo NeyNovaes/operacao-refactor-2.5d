@@ -2,38 +2,44 @@ package main
 
 import "math"
 
+// allies.go — aliados Caelum e Ilha: patrulha, proximidade, conversa e presente.
+
 func abs(a float32) float32 {
 	if a < 0 {
 		return -a
 	}
 	return a
 }
-func life() int32 { return 100 + world.XP/80*15 }
-func maxHP(i int32) int32 {
-	if i == 22 {
-		return 300
+
+// handleTalk abre/fecha a conversa com o aliado próximo. O presente (um
+// elixir) é concedido só na primeira conversa com cada aliado: o bit em Gifts
+// torna a operação idempotente.
+func handleTalk(justPressed uint32) {
+	if justPressed&InputTalk == 0 || world.Menu {
+		return
 	}
-	return 70 + (i-14)*12
-}
-func home(i int32) float32 {
-	if i == 23 {
-		return 280
-	}
-	return 3070
-}
-func story(dt float32) {
-	world.Near = 0
-	for i := PlatStart; i < TotalEnts; i++ {
-		if world.State[i] == StatePlatform && world.HP[i] == 1 && abs(world.X[16]+14-world.X[i]-world.VX[i]*.5) < 34 && abs(world.Y[16]+48-world.Y[i]) < 24 {
-			world.HP[i] = 0
+	if world.Talk != 0 {
+		world.Talk = 0
+	} else if world.Near != 0 {
+		world.Talk = world.Near
+		bit := uint32(1) << world.Near
+		if world.Gifts&bit == 0 {
+			world.Gifts |= bit
 			world.Potions++
 		}
 	}
-	for i := int32(23); i <= 24; i++ {
-		phase := float64(world.AnimClock)*.42 + float64(i-23)*2
+}
+
+// stepAllies move os aliados em patrulha senoidal; quem está perto do jogador
+// para e passa a ser o aliado disponível para conversa (world.Near = 1 ou 2).
+func stepAllies(dt float32) {
+	p := PlayerIdx
+	world.Near = 0
+	for i := AllyFirst; i <= AllyLast; i++ {
+		phase := float64(world.AnimClock)*.42 + float64(i-AllyFirst)*2
 		x := home(i) + float32(math.Sin(phase))*85
-		if abs(world.X[i]-world.X[16]) < 100 && abs(world.Y[16]-532) < 55 {
-			world.Near = i - 22
+		if abs(world.X[i]-world.X[p]) < 100 && abs(world.Y[p]-allyGroundY) < 55 {
+			world.Near = i - (AllyFirst - 1)
 			x = world.X[i]
 		}
 		v := max(-46, min(46, (x-world.X[i])*3))
@@ -42,17 +48,10 @@ func story(dt float32) {
 		if abs(v) > 8 {
 			world.State[i] = StateRun
 		}
-		if v > 0 || (v == 0 && world.X[16] > x) {
-			world.Flags[i] |= 1
+		if v > 0 || (v == 0 && world.X[p] > x) {
+			world.Flags[i] |= FlagFacingRight
 		} else {
-			world.Flags[i] &^= 1
+			world.Flags[i] &^= FlagFacingRight
 		}
-	}
-	world.Flags[16] &^= 2
-	if world.Hurt > .7 {
-		world.Flags[16] |= 2
-	}
-	if world.XP == 320 && world.X[16] > 6150 {
-		world.Won = true
 	}
 }

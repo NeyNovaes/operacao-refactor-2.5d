@@ -1,5 +1,13 @@
 package main
 
+// combat.go — golpes do jogador, defesa, esquiva, pressão e flash de dano.
+
+const (
+	ParryWindow = 0.183 // 11 frames @ 60 Hz
+	HitstopDur  = 0.050 // 3 frames @ 60 Hz
+	AttackDur   = 0.300 // 18 frames @ 60 Hz
+)
+
 const (
 	slash uint32 = iota + 1
 	rising
@@ -33,8 +41,8 @@ func (c *combat) begin(id uint32) {
 	world.Swing++
 	c.move = id
 	world.Buffer = 0
-	world.State[16] = StateAttack
-	world.Timer[16] = moves[id].duration
+	world.State[PlayerIdx] = StateAttack
+	world.Timer[PlayerIdx] = moves[id].duration
 }
 func (c *combat) input(mask, press uint32, dt float32) bool {
 	const p = PlayerIdx
@@ -89,9 +97,9 @@ func (c *combat) input(mask, press uint32, dt float32) bool {
 		world.State[p] = StateRun
 		world.Timer[p] = .19
 		if c.dir > 0 {
-			world.Flags[p] |= 1
+			world.Flags[p] |= FlagFacingRight
 		} else {
-			world.Flags[p] &^= 1
+			world.Flags[p] &^= FlagFacingRight
 		}
 	} else if cancel && c.guard > 0 && world.Cooldown[p] <= 0 {
 		c.guard = 0
@@ -102,11 +110,11 @@ func (c *combat) input(mask, press uint32, dt float32) bool {
 	} else if free {
 		if mask&InputLeft != 0 {
 			world.VX[p] = -260
-			world.Flags[p] &^= 1
+			world.Flags[p] &^= FlagFacingRight
 		}
 		if mask&InputRight != 0 {
 			world.VX[p] = 260
-			world.Flags[p] |= 1
+			world.Flags[p] |= FlagFacingRight
 		}
 		if world.Buffer > 0 || mask&InputAttack != 0 {
 			if world.OnGround {
@@ -125,7 +133,7 @@ func (c *combat) input(mask, press uint32, dt float32) bool {
 		world.VX[p] = 0
 		if mask&(InputLeft|InputRight) != 0 {
 			world.VX[p] = 175
-			if world.Flags[p]&1 == 0 {
+			if world.Flags[p]&FlagFacingRight == 0 {
 				world.VX[p] *= -1
 			}
 		}
@@ -162,19 +170,19 @@ func (c *combat) bits(i int32) uint32 {
 	return 0
 }
 func (c *combat) hit(i int32, dx, dy float32) bool {
-	if world.State[16] != StateAttack || world.LastHit[i] == world.Swing {
+	if world.State[PlayerIdx] != StateAttack || world.LastHit[i] == world.Swing {
 		return false
 	}
 	a := moves[c.move]
-	t := a.duration - world.Timer[16]
+	t := a.duration - world.Timer[PlayerIdx]
 	if t < a.start || t >= a.end || abs(dx) > a.reach || dy > a.height {
 		return false
 	}
-	if c.move != finisher && ((world.Flags[16]&1 != 0 && dx > 10) || (world.Flags[16]&1 == 0 && dx < -10)) {
+	if c.move != finisher && ((world.Flags[PlayerIdx]&FlagFacingRight != 0 && dx > 10) || (world.Flags[PlayerIdx]&FlagFacingRight == 0 && dx < -10)) {
 		return false
 	}
 	world.LastHit[i] = world.Swing
-	dmg := a.damage + world.XP/80*5
+	dmg := a.damage + attackBonus()
 	if world.State[i] == StateStunned {
 		dmg += dmg / 2
 	} else {
@@ -194,4 +202,22 @@ func (c *combat) hit(i int32, dx, dy float32) bool {
 	world.VY[i] = -a.lift
 	world.HitstopRem = max(world.HitstopRem, a.stop)
 	return true
+}
+
+// updateHurtFlash pisca o jogador logo após sofrer dano.
+func updateHurtFlash() {
+	world.Flags[PlayerIdx] &^= FlagHitFlash
+	if world.Hurt > .7 {
+		world.Flags[PlayerIdx] |= FlagHitFlash
+	}
+}
+
+// holdHitstop congela o mundo durante o impacto e guarda as teclas
+// pressionadas para o próximo tick simulado (buffer de entrada).
+func holdHitstop(justPressed uint32, dt float32) {
+	world.fight.queued |= justPressed
+	world.HitstopRem -= dt
+	if world.HitstopRem < 0 {
+		world.HitstopRem = 0
+	}
 }
