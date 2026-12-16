@@ -9,6 +9,23 @@ pub const INPUT_JUMP: u32 = 1 << 2;
 pub const INPUT_PARRY: u32 = 1 << 3;
 pub const INPUT_ASCEND: u32 = 1 << 4;
 pub const INPUT_ATTACK: u32 = 1 << 5;
+pub const INPUT_TALK: u32 = 1 << 6;
+pub const INPUT_MENU: u32 = 1 << 7;
+pub const INPUT_ELIXIR: u32 = 1 << 8;
+pub const INPUT_CINEMATIC: u32 = 1 << 9;
+pub const INPUT_RESTART: u32 = 1 << 10;
+
+/// Bits que representam um comando pontual (o SIMCORE reage à borda de subida).
+/// O host os retém até o próximo tick para que um toque curto não se perca.
+pub const ONE_SHOT_INPUTS: u32 = INPUT_JUMP
+    | INPUT_PARRY
+    | INPUT_ASCEND
+    | INPUT_ATTACK
+    | INPUT_TALK
+    | INPUT_MENU
+    | INPUT_ELIXIR
+    | INPUT_CINEMATIC
+    | INPUT_RESTART;
 
 pub const FLAG_ACTIVE: u32 = 1 << 2;
 pub const FLAG_IS_ENEMY: u32 = 1 << 3;

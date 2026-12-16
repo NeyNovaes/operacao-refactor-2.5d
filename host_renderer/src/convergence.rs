@@ -21,7 +21,7 @@ pub struct World {
     clock: Option<Instant>,
     accumulator: f64,
     input: u32,
-    pending_jump: bool,
+    pending: u32,
     ticks: u64,
     dropped: u64,
     pipeline: wgpu::RenderPipeline,
@@ -88,7 +88,7 @@ impl World {
             clock: None,
             accumulator: 0.,
             input: 0,
-            pending_jump: false,
+            pending: 0,
             ticks: 1,
             dropped: 0,
             pipeline,
@@ -116,8 +116,8 @@ impl World {
     }
     pub fn key(&mut self, bit: u32, down: bool) {
         if down {
-            if bit == ffi::INPUT_JUMP && self.input & bit == 0 {
-                self.pending_jump = true;
+            if bit & ffi::ONE_SHOT_INPUTS != 0 && self.input & bit == 0 {
+                self.pending |= bit;
             }
             self.input |= bit;
         } else {
@@ -126,7 +126,7 @@ impl World {
     }
     pub fn clear_input(&mut self) {
         self.input = 0;
-        self.pending_jump = false;
+        self.pending = 0;
     }
     pub fn update(&mut self, queue: &wgpu::Queue, now: Instant, aspect: f32) {
         if let Some(last) = self.clock.replace(now) {
@@ -143,14 +143,9 @@ impl World {
                     0
                 }
             } else {
-                self.input
-                    | if self.pending_jump {
-                        ffi::INPUT_JUMP
-                    } else {
-                        0
-                    }
+                self.input | self.pending
             };
-            self.pending_jump = false;
+            self.pending = 0;
             self.previous = self.current;
             let n = Self::step(mask, &mut self.current);
             assert_eq!(n, self.count, "CONVERGENCE_COUNT_CHANGED");

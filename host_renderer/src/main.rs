@@ -6,6 +6,7 @@ mod avis;
 // Native atmosphere and optional integrated simulation.
 mod argus;
 mod argus_gpu;
+mod controls;
 mod convergence;
 #[allow(dead_code)]
 mod ffi;
@@ -213,8 +214,10 @@ fn main() {
                     {
                         elwt.exit()
                     }
+                    // Sem simulação integrada, Espaço pausa a câmera; com ela, Espaço é salto.
                     WindowEvent::KeyboardInput { event, .. }
-                        if event.state == ElementState::Pressed
+                        if world.is_none()
+                            && event.state == ElementState::Pressed
                             && !event.repeat
                             && event.physical_key == PhysicalKey::Code(KeyCode::Space) =>
                     {
@@ -248,9 +251,7 @@ fn main() {
                     WindowEvent::KeyboardInput { event, .. } => {
                         if let Some(w) = world.as_mut() {
                             let bit = match event.physical_key {
-                                PhysicalKey::Code(KeyCode::ArrowLeft) => ffi::INPUT_LEFT,
-                                PhysicalKey::Code(KeyCode::ArrowRight) => ffi::INPUT_RIGHT,
-                                PhysicalKey::Code(KeyCode::ArrowUp) => ffi::INPUT_JUMP,
+                                PhysicalKey::Code(code) => controls::input_bit(code),
                                 _ => 0,
                             };
                             if bit != 0 {
