@@ -4,6 +4,7 @@
 // POLIGLOTA_AVIS_03_V1
 mod avis;
 // One native procedural sky pass; no assets or simulation ticks.
+mod argus;
 use std::{sync::Arc, time::Instant};
 use wgpu::util::DeviceExt;
 use winit::{
@@ -155,6 +156,14 @@ fn main() {
     let mut last_tick = start;
     eprintln!("AVIS_READY: assets=2 textures=2 entities=1 draw_calls=2 sim_ticks=0 passes=1");
     let mut first_frame = true;
+
+    let mut argus = argus::Argus::new();
+
+    if let Some(probe) = argus.as_ref() {
+        clouds_enabled = probe.case & 1 != 0;
+        bird_enabled = probe.case & 2 != 0;
+        camera_motion = true;
+    }
     window.request_redraw();
     event_loop
         .run(move |event, elwt| {
@@ -215,6 +224,7 @@ fn main() {
                         }
                     }
                     WindowEvent::RedrawRequested if size.width > 0 && size.height > 0 => {
+                        let argus_begin = Instant::now();
                         let frame = match surface.get_current_texture() {
                             Ok(f) => f,
                             Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
@@ -231,6 +241,7 @@ fn main() {
                                 return;
                             }
                         };
+                        let argus_acquired = Instant::now();
                         let now = Instant::now();
                         if camera_motion {
                             camera_time += (now - last_tick).as_secs_f32().min(0.05);
@@ -278,7 +289,23 @@ fn main() {
                             }
                         }
                         queue.submit(std::iter::once(encoder.finish()));
+                        let argus_submitted = Instant::now();
                         frame.present();
+
+                        if let Some(probe) = argus.as_mut() {
+                            if probe.record(
+                                argus_begin,
+                                argus_acquired,
+                                argus_submitted,
+                                Instant::now(),
+                                (config.width, config.height),
+                                (clouds_enabled, bird_enabled, camera_motion),
+                            ) {
+                                elwt.exit();
+                            } else {
+                                window.request_redraw();
+                            }
+                        }
                         if first_frame {
                             first_frame = false;
                             eprintln!("AVIS_FIRST_FRAME_OK");
