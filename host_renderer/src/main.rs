@@ -6,43 +6,70 @@ mod avis;
 // One native procedural sky pass; no assets or simulation ticks.
 use std::{sync::Arc, time::Instant};
 use wgpu::util::DeviceExt;
-use winit::{dpi::LogicalSize, event::{Event, WindowEvent, ElementState},
-    event_loop::{EventLoop, ControlFlow}, keyboard::{KeyCode, PhysicalKey}, window::WindowBuilder};
+use winit::{
+    dpi::LogicalSize,
+    event::{ElementState, Event, WindowEvent},
+    event_loop::{ControlFlow, EventLoop},
+    keyboard::{KeyCode, PhysicalKey},
+    window::WindowBuilder,
+};
 
 fn main() {
     let event_loop = EventLoop::new().expect("event loop");
-    let window = Arc::new(WindowBuilder::new()
-        .with_title("POLIGLOTA-25D | AVIS REAL")
-        .with_inner_size(LogicalSize::new(1280.0, 720.0))
-        .build(&event_loop).expect("window"));
+    let window = Arc::new(
+        WindowBuilder::new()
+            .with_title("POLIGLOTA-25D | AVIS REAL")
+            .with_inner_size(LogicalSize::new(1280.0, 720.0))
+            .build(&event_loop)
+            .expect("window"),
+    );
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::default());
     let surface = instance.create_surface(window.clone()).expect("surface");
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
-        compatible_surface: Some(&surface), force_fallback_adapter: false,
-    })).expect("GPU compatível não encontrada");
+        compatible_surface: Some(&surface),
+        force_fallback_adapter: false,
+    }))
+    .expect("GPU compatível não encontrada");
     eprintln!("CAELUM GPU {:?}", adapter.get_info());
-    let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-        label: Some("zero_device"), required_features: wgpu::Features::empty(),
-        required_limits: {
-            let mut limits = wgpu::Limits::downlevel_defaults();
-            let supported = adapter.limits().max_texture_dimension_2d;
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            label: Some("zero_device"),
+            required_features: wgpu::Features::empty(),
+            required_limits: {
+                let mut limits = wgpu::Limits::downlevel_defaults();
+                let supported = adapter.limits().max_texture_dimension_2d;
 
-            assert!(supported >= 3072,
-                "GPU suporta somente {} pixels", supported);
+                assert!(
+                    supported >= 3072,
+                    "GPU suporta somente {} pixels",
+                    supported
+                );
 
-            limits.max_texture_dimension_2d = supported.min(4096);
+                limits.max_texture_dimension_2d = supported.min(4096);
 
-            eprintln!("GPU_TEXTURE_LIMIT: supported={} requested={}",
-                supported, limits.max_texture_dimension_2d);
+                eprintln!(
+                    "GPU_TEXTURE_LIMIT: supported={} requested={}",
+                    supported, limits.max_texture_dimension_2d
+                );
 
-            limits
+                limits
+            },
         },
-    }, None)).expect("device");
+        None,
+    ))
+    .expect("device");
     let mut size = window.inner_size();
-    let mut config = surface.get_default_config(&adapter, size.width.max(1), size.height.max(1)).expect("surface config");
+    let mut config = surface
+        .get_default_config(&adapter, size.width.max(1), size.height.max(1))
+        .expect("surface config");
     // Keep the native surface, prefer hardware sRGB encoding.
-    if let Some(format) = surface.get_capabilities(&adapter).formats.into_iter().find(|f| f.is_srgb()) {
+    if let Some(format) = surface
+        .get_capabilities(&adapter)
+        .formats
+        .into_iter()
+        .find(|f| f.is_srgb())
+    {
         config.format = format;
     }
     config.present_mode = wgpu::PresentMode::Fifo;
@@ -51,35 +78,73 @@ fn main() {
         label: Some("caelum_shader"),
         source: wgpu::ShaderSource::Wgsl(include_str!("caelum.wgsl").into()),
     });
-    let manual_srgb = if config.format.is_srgb() { 0.0f32 } else { 1.0f32 };
-    let initial_camera = [config.width as f32 / config.height as f32, 0.0, 8.0f32.to_radians(), manual_srgb, 0.0, 1.0, 0.0, 0.0];
+    let manual_srgb = if config.format.is_srgb() {
+        0.0f32
+    } else {
+        1.0f32
+    };
+    let initial_camera = [
+        config.width as f32 / config.height as f32,
+        0.0,
+        8.0f32.to_radians(),
+        manual_srgb,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+    ];
     let camera_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-        label: Some("caelum_camera"), contents: bytemuck::cast_slice(&initial_camera),
+        label: Some("caelum_camera"),
+        contents: bytemuck::cast_slice(&initial_camera),
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
     });
     let camera_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("caelum_camera_layout"),
         entries: &[wgpu::BindGroupLayoutEntry {
-            binding: 0, visibility: wgpu::ShaderStages::FRAGMENT,
-            ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
-                has_dynamic_offset: false, min_binding_size: wgpu::BufferSize::new(32) }, count: None,
+            binding: 0,
+            visibility: wgpu::ShaderStages::FRAGMENT,
+            ty: wgpu::BindingType::Buffer {
+                ty: wgpu::BufferBindingType::Uniform,
+                has_dynamic_offset: false,
+                min_binding_size: wgpu::BufferSize::new(32),
+            },
+            count: None,
         }],
     });
     let camera_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-        label: Some("caelum_camera_group"), layout: &camera_layout,
-        entries: &[wgpu::BindGroupEntry { binding: 0, resource: camera_buffer.as_entire_binding() }],
+        label: Some("caelum_camera_group"),
+        layout: &camera_layout,
+        entries: &[wgpu::BindGroupEntry {
+            binding: 0,
+            resource: camera_buffer.as_entire_binding(),
+        }],
     });
     let sky_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("caelum_layout"), bind_group_layouts: &[&camera_layout], push_constant_ranges: &[],
+        label: Some("caelum_layout"),
+        bind_group_layouts: &[&camera_layout],
+        push_constant_ranges: &[],
     });
     let sky_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("caelum_fullscreen_sky"), layout: Some(&sky_layout),
-        vertex: wgpu::VertexState { module: &sky_shader, entry_point: "vs_sky", buffers: &[] },
-        fragment: Some(wgpu::FragmentState { module: &sky_shader, entry_point: "fs_sky",
-            targets: &[Some(wgpu::ColorTargetState { format: config.format, blend: None,
-                write_mask: wgpu::ColorWrites::ALL })] }),
-        primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
-        multisample: wgpu::MultisampleState::default(), multiview: None,
+        label: Some("caelum_fullscreen_sky"),
+        layout: Some(&sky_layout),
+        vertex: wgpu::VertexState {
+            module: &sky_shader,
+            entry_point: "vs_sky",
+            buffers: &[],
+        },
+        fragment: Some(wgpu::FragmentState {
+            module: &sky_shader,
+            entry_point: "fs_sky",
+            targets: &[Some(wgpu::ColorTargetState {
+                format: config.format,
+                blend: None,
+                write_mask: wgpu::ColorWrites::ALL,
+            })],
+        }),
+        primitive: wgpu::PrimitiveState::default(),
+        depth_stencil: None,
+        multisample: wgpu::MultisampleState::default(),
+        multiview: None,
     });
     let bird = avis::Avis::new(&device, &queue, config.format);
     let start = Instant::now();
@@ -91,76 +156,137 @@ fn main() {
     eprintln!("AVIS_READY: assets=2 textures=2 entities=1 draw_calls=2 sim_ticks=0 passes=1");
     let mut first_frame = true;
     window.request_redraw();
-    event_loop.run(move |event, elwt| {
-        elwt.set_control_flow(ControlFlow::Wait);
-        if matches!(&event, Event::AboutToWait) && size.width > 0 && size.height > 0 && camera_motion {
-            window.request_redraw();
-        }
-        if let Event::WindowEvent { window_id, event } = event {
-            if window_id != window.id() { return; }
-            match event {
-                WindowEvent::CloseRequested => elwt.exit(),
-                WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed && event.physical_key == PhysicalKey::Code(KeyCode::Escape) => elwt.exit(),
-                WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed && !event.repeat && event.physical_key == PhysicalKey::Code(KeyCode::Space) => {
-                    camera_motion = !camera_motion;
-                    last_tick = Instant::now();
-                    window.request_redraw();
-                }
-                WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed && !event.repeat && event.physical_key == PhysicalKey::Code(KeyCode::KeyN) => {
-                    clouds_enabled = !clouds_enabled;
-                    eprintln!("NUBES: {}", if clouds_enabled { "ON" } else { "OFF" });
-                    window.request_redraw();
-                }
-                WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed && !event.repeat && event.physical_key == PhysicalKey::Code(KeyCode::KeyB) => {
-                    bird_enabled = !bird_enabled;
-                    eprintln!("AVIS: {}", if bird_enabled { "ON" } else { "OFF" });
-                    window.request_redraw();
-                }
-                WindowEvent::Resized(s) => {
-                    size = s;
-                    if size.width > 0 && size.height > 0 {
-                        config.width = size.width; config.height = size.height;
-                        surface.configure(&device, &config); window.request_redraw();
-                    }
-                }
-                WindowEvent::RedrawRequested if size.width > 0 && size.height > 0 => {
-                    let frame = match surface.get_current_texture() {
-                        Ok(f) => f,
-                        Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
-                            surface.configure(&device, &config); window.request_redraw(); return;
-                        }
-                        Err(wgpu::SurfaceError::OutOfMemory) => { elwt.exit(); return; }
-                        Err(_) => { window.request_redraw(); return; }
-                    };
-                    let now = Instant::now();
-                    if camera_motion { camera_time += (now - last_tick).as_secs_f32().min(0.05); }
-                    last_tick = now;
-                    let camera = [config.width as f32 / config.height as f32,
-                        0.055 * (camera_time * 0.22).sin(),
-                        8.0f32.to_radians() + 0.035 * (camera_time * 0.15).sin(), manual_srgb,
-                        camera_time, if clouds_enabled { 1.0 } else { 0.0 }, 0.0, 0.0];
-                    queue.write_buffer(&camera_buffer, 0, bytemuck::cast_slice(&camera));
-                    bird.update(&queue, camera[0], camera_time, manual_srgb);
-                    let view = frame.texture.create_view(&wgpu::TextureViewDescriptor::default());
-                    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("caelum_frame") });
-                    {
-                        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                            label: Some("caelum_sky"),
-                            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                                view: &view, resolve_target: None,
-                                ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
-                            })], depth_stencil_attachment: None, occlusion_query_set: None, timestamp_writes: None,
-                        });
-                        pass.set_pipeline(&sky_pipeline);
-                        pass.set_bind_group(0, &camera_group, &[]);
-                        pass.draw(0..3, 0..1);
-                        if bird_enabled { bird.draw(&mut pass); }
-                    }
-                    queue.submit(std::iter::once(encoder.finish())); frame.present();
-                    if first_frame { first_frame = false; eprintln!("AVIS_FIRST_FRAME_OK"); }
-                }
-                _ => {}
+    event_loop
+        .run(move |event, elwt| {
+            elwt.set_control_flow(ControlFlow::Wait);
+            if matches!(&event, Event::AboutToWait)
+                && size.width > 0
+                && size.height > 0
+                && camera_motion
+            {
+                window.request_redraw();
             }
-        }
-    }).expect("event loop failed");
+            if let Event::WindowEvent { window_id, event } = event {
+                if window_id != window.id() {
+                    return;
+                }
+                match event {
+                    WindowEvent::CloseRequested => elwt.exit(),
+                    WindowEvent::KeyboardInput { event, .. }
+                        if event.state == ElementState::Pressed
+                            && event.physical_key == PhysicalKey::Code(KeyCode::Escape) =>
+                    {
+                        elwt.exit()
+                    }
+                    WindowEvent::KeyboardInput { event, .. }
+                        if event.state == ElementState::Pressed
+                            && !event.repeat
+                            && event.physical_key == PhysicalKey::Code(KeyCode::Space) =>
+                    {
+                        camera_motion = !camera_motion;
+                        last_tick = Instant::now();
+                        window.request_redraw();
+                    }
+                    WindowEvent::KeyboardInput { event, .. }
+                        if event.state == ElementState::Pressed
+                            && !event.repeat
+                            && event.physical_key == PhysicalKey::Code(KeyCode::KeyN) =>
+                    {
+                        clouds_enabled = !clouds_enabled;
+                        eprintln!("NUBES: {}", if clouds_enabled { "ON" } else { "OFF" });
+                        window.request_redraw();
+                    }
+                    WindowEvent::KeyboardInput { event, .. }
+                        if event.state == ElementState::Pressed
+                            && !event.repeat
+                            && event.physical_key == PhysicalKey::Code(KeyCode::KeyB) =>
+                    {
+                        bird_enabled = !bird_enabled;
+                        eprintln!("AVIS: {}", if bird_enabled { "ON" } else { "OFF" });
+                        window.request_redraw();
+                    }
+                    WindowEvent::Resized(s) => {
+                        size = s;
+                        if size.width > 0 && size.height > 0 {
+                            config.width = size.width;
+                            config.height = size.height;
+                            surface.configure(&device, &config);
+                            window.request_redraw();
+                        }
+                    }
+                    WindowEvent::RedrawRequested if size.width > 0 && size.height > 0 => {
+                        let frame = match surface.get_current_texture() {
+                            Ok(f) => f,
+                            Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
+                                surface.configure(&device, &config);
+                                window.request_redraw();
+                                return;
+                            }
+                            Err(wgpu::SurfaceError::OutOfMemory) => {
+                                elwt.exit();
+                                return;
+                            }
+                            Err(_) => {
+                                window.request_redraw();
+                                return;
+                            }
+                        };
+                        let now = Instant::now();
+                        if camera_motion {
+                            camera_time += (now - last_tick).as_secs_f32().min(0.05);
+                        }
+                        last_tick = now;
+                        let camera = [
+                            config.width as f32 / config.height as f32,
+                            0.055 * (camera_time * 0.22).sin(),
+                            8.0f32.to_radians() + 0.035 * (camera_time * 0.15).sin(),
+                            manual_srgb,
+                            camera_time,
+                            if clouds_enabled { 1.0 } else { 0.0 },
+                            0.0,
+                            0.0,
+                        ];
+                        queue.write_buffer(&camera_buffer, 0, bytemuck::cast_slice(&camera));
+                        bird.update(&queue, camera[0], camera_time, manual_srgb);
+                        let view = frame
+                            .texture
+                            .create_view(&wgpu::TextureViewDescriptor::default());
+                        let mut encoder =
+                            device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                                label: Some("caelum_frame"),
+                            });
+                        {
+                            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                                label: Some("caelum_sky"),
+                                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                                    view: &view,
+                                    resolve_target: None,
+                                    ops: wgpu::Operations {
+                                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                                        store: wgpu::StoreOp::Store,
+                                    },
+                                })],
+                                depth_stencil_attachment: None,
+                                occlusion_query_set: None,
+                                timestamp_writes: None,
+                            });
+                            pass.set_pipeline(&sky_pipeline);
+                            pass.set_bind_group(0, &camera_group, &[]);
+                            pass.draw(0..3, 0..1);
+                            if bird_enabled {
+                                bird.draw(&mut pass);
+                            }
+                        }
+                        queue.submit(std::iter::once(encoder.finish()));
+                        frame.present();
+                        if first_frame {
+                            first_frame = false;
+                            eprintln!("AVIS_FIRST_FRAME_OK");
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        })
+        .expect("event loop failed");
 }
