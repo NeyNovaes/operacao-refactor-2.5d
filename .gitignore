@@ -6,3 +6,4 @@ CHRONOS_ROBIN/*.glb
 simcore/coverage.out
 
 /audit.log
+/simcore/coverage.out
