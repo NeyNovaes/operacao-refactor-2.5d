@@ -5,6 +5,7 @@
 mod avis;
 // One native procedural sky pass; no assets or simulation ticks.
 mod argus;
+mod argus_gpu;
 use std::{sync::Arc, time::Instant};
 use wgpu::util::DeviceExt;
 use winit::{
@@ -33,10 +34,23 @@ fn main() {
     }))
     .expect("GPU compatível não encontrada");
     eprintln!("CAELUM GPU {:?}", adapter.get_info());
+    let features = if std::env::var_os("ARGUS_GPU_OUT").is_some() {
+        assert!(
+            std::env::var_os("ARGUS_CASE").is_some(),
+            "ARGUS_CASE required"
+        );
+        assert!(
+            adapter.features().contains(wgpu::Features::TIMESTAMP_QUERY),
+            "ARGUS_GPU_UNSUPPORTED"
+        );
+        wgpu::Features::TIMESTAMP_QUERY
+    } else {
+        wgpu::Features::empty()
+    };
     let (device, queue) = pollster::block_on(adapter.request_device(
         &wgpu::DeviceDescriptor {
             label: Some("zero_device"),
-            required_features: wgpu::Features::empty(),
+            required_features: features,
             required_limits: {
                 let mut limits = wgpu::Limits::downlevel_defaults();
                 let supported = adapter.limits().max_texture_dimension_2d;
@@ -158,6 +172,7 @@ fn main() {
     let mut first_frame = true;
 
     let mut argus = argus::Argus::new();
+    let mut gpu_probe = argus_gpu::GpuProbe::new(&device, &queue);
 
     if let Some(probe) = argus.as_ref() {
         clouds_enabled = probe.case & 1 != 0;
@@ -279,7 +294,7 @@ fn main() {
                                 })],
                                 depth_stencil_attachment: None,
                                 occlusion_query_set: None,
-                                timestamp_writes: None,
+                                timestamp_writes: gpu_probe.as_ref().map(|p| p.timestamps()),
                             });
                             pass.set_pipeline(&sky_pipeline);
                             pass.set_bind_group(0, &camera_group, &[]);
@@ -288,19 +303,32 @@ fn main() {
                                 bird.draw(&mut pass);
                             }
                         }
+                        if let Some(p) = gpu_probe.as_mut() {
+                            p.capture(&mut encoder);
+                        }
                         queue.submit(std::iter::once(encoder.finish()));
                         let argus_submitted = Instant::now();
                         frame.present();
 
                         if let Some(probe) = argus.as_mut() {
-                            if probe.record(
+                            let before = probe.sample_count();
+                            let done = probe.record(
                                 argus_begin,
                                 argus_acquired,
                                 argus_submitted,
                                 Instant::now(),
                                 (config.width, config.height),
                                 (clouds_enabled, bird_enabled, camera_motion),
-                            ) {
+                            );
+                            if let Some(p) = gpu_probe.as_mut() {
+                                if probe.sample_count() > before {
+                                    p.keep_latest();
+                                }
+                                if done {
+                                    p.finish(&device);
+                                }
+                            }
+                            if done {
                                 elwt.exit();
                             } else {
                                 window.request_redraw();

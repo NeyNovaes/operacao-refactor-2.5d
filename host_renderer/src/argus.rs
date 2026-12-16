@@ -15,6 +15,9 @@ pub struct Argus {
 }
 
 impl Argus {
+    pub fn sample_count(&self) -> usize {
+        self.samples.len()
+    }
     pub fn new() -> Option<Self> {
         let case: u8 = std::env::var("ARGUS_CASE")
             .ok()?
