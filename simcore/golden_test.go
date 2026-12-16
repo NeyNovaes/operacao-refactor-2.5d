@@ -125,8 +125,9 @@ func runScenario(s scenario) (hash uint64, ticks int, last [MaxEntities]Snapshot
 		ticks++
 	}
 	if s.auto != nil {
-		// primeiro tick neutro para ter um snapshot inicial
-		emit(0)
+		// No tick 0 ainda não há snapshot: o jogador começa com 100 HP,
+		// então a política equivale a avançar atacando.
+		emit(gRight | gAttack)
 		for i := 1; i < s.ticks; i++ {
 			emit(s.auto(i, buf[:]))
 		}

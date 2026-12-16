@@ -45,6 +45,9 @@ etapa "Benchmark SimStep (10 rodadas)" go test -run '^$' -bench 'SimStep' -bench
 cd "$SRC"
 etapa "Build libsimcore (Go c-shared)" make build-go
 cd "$SRC/host_renderer"
+# O rpath de build.rs ($ORIGIN/../../../build) supõe o executável em
+# target/release/; executáveis de teste ficam em outro lugar (achado A10).
+export LD_LIBRARY_PATH="$SRC/build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 etapa "Testes Rust: contrato FFI + controles" cargo test --release -- --nocapture
 
 banner "Resultado: $FALHAS etapa(s) com falha"
