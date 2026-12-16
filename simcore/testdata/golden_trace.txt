@@ -1,4 +1,4 @@
-locomocao_e_combate hash=9c2d1b2c37023ff0 ticks=379 player_x=206.000 player_y=532.000 hp=100 xp=0 potions=3 mode=0
-aliado_menu_elixir_cinematica hash=f2792fa268dc1a2a ticks=1420 player_x=356.667 player_y=532.000 hp=100 xp=0 potions=4 mode=0
-derrota_e_reinicio hash=036b6f4218690f37 ticks=1696 player_x=270.000 player_y=532.000 hp=100 xp=0 potions=3 mode=0
-jornada_completa hash=36b1e7dcb8ff3306 ticks=4000 player_x=4019.218 player_y=532.000 hp=99 xp=200 potions=4 mode=0
+locomocao_e_combate hash=b92d1307767984cd ticks=379 player_x=206.000 player_y=532.000 hp=100 xp=0 potions=3 mode=0
+aliado_menu_elixir_cinematica hash=dbb5e454c1974402 ticks=1420 player_x=356.667 player_y=532.000 hp=100 xp=0 potions=4 mode=0
+derrota_e_reinicio hash=9f4e64d9ea8bad7f ticks=1696 player_x=270.000 player_y=532.000 hp=100 xp=0 potions=3 mode=0
+jornada_completa hash=a2d7c362808000c2 ticks=4000 player_x=4019.218 player_y=532.000 hp=84 xp=200 potions=5 mode=0

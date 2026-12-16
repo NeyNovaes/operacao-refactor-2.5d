@@ -4,7 +4,7 @@ use std::time::Instant;
 const PLAYER: usize = 16;
 const DT: f64 = 1.0 / 60.0;
 const MAX_CATCHUP: usize = 5;
-const PLATFORM: u32 = 10;
+const PLATFORM: u32 = ffi::STATE_PLATFORM;
 const VERTICES: usize = MAX_ENTITIES * 6;
 
 #[repr(C)]
@@ -30,6 +30,7 @@ pub struct World {
     smoke: bool,
     initial: EntitySnapshot,
     min_y: f32,
+    shrine: u32,
 }
 
 impl World {
@@ -97,6 +98,7 @@ impl World {
             smoke,
             initial,
             min_y: initial.y,
+            shrine: 0,
         }
     }
     fn step(mask: u32, dst: &mut [EntitySnapshot; MAX_ENTITIES]) -> usize {
@@ -151,6 +153,11 @@ impl World {
             assert_eq!(n, self.count, "CONVERGENCE_COUNT_CHANGED");
             self.ticks += 1;
             self.min_y = self.min_y.min(self.current[PLAYER].y);
+            let shrine = self.current[ffi::HUD_INDEX].flags;
+            if shrine != self.shrine {
+                self.shrine = shrine;
+                eprintln!("SANTUARIO_ATIVO {shrine} sim_ticks={}", self.ticks);
+            }
             self.accumulator -= DT;
             steps += 1;
             if self.ticks.checked_rem(60) == Some(0) {
@@ -182,6 +189,14 @@ impl World {
                     width,
                     [0.12, 0.20, 0.18],
                 );
+            }
+            if s.flags & ffi::FLAG_ACTIVE != 0 && s.state == ffi::STATE_SHRINE {
+                let color = if s.flags & ffi::FLAG_SHRINE_LIT != 0 {
+                    [0.98, 0.78, 0.22]
+                } else {
+                    [0.40, 0.46, 0.58]
+                };
+                Self::rect(&mut self.vertices, [s.x, s.y, s.vx, s.vy], camera, width, color);
             }
         }
         for (i, s) in self.current[..self.count].iter().enumerate() {

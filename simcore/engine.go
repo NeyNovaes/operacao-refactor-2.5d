@@ -32,6 +32,7 @@ func simulate(inputMask, justPressed uint32, dt float32) {
 	world.fight.queued = 0
 	stepEnemies(dt)          // enemies.go
 	collectPlatformElixirs() // progression.go
+	activateShrines()        // checkpoint.go
 	stepAllies(dt)           // allies.go
 	updateHurtFlash()        // combat.go
 	checkVictory()           // session.go

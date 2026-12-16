@@ -36,6 +36,7 @@ const (
 	StatePlatform       uint32 = 10
 	StatePillar         uint32 = 11
 	StateTower          uint32 = 12
+	StateShrine         uint32 = 13 // santuário (checkpoint): VX/VY = largura/altura
 )
 
 // Flags. Bits 8..9: quadro de animação; 10..22: combate (ver combat.bits).
@@ -45,6 +46,7 @@ const (
 	FlagActive      uint32 = 1 << 2
 	FlagIsEnemy     uint32 = 1 << 3
 	FlagAlly        uint32 = 1 << 4
+	FlagShrineLit   uint32 = 1 << 5 // santuário já ativado
 	AnimFrameShift  uint32 = 8
 	AnimFrameMask   uint32 = 0x3 << AnimFrameShift
 )
@@ -62,7 +64,8 @@ const (
 	AllyFirst  int32 = 23 // Caelum
 	AllyLast   int32 = 24 // Ilha
 	HudIdx     int32 = 25 // slot de interface: não é enviado direto à GPU
-	TotalEnts  int32 = 39
+	// 26..38 plataformas; 39..41 santuários (ShrineStart, checkpoint.go)
+	TotalEnts int32 = 42
 )
 
 // Modos de interface publicados em out[HudIdx].State.
@@ -82,7 +85,8 @@ const ElixirMarker int32 = 1
 // Snapshot possui layout binário idêntico a C.EntitySnapshot e Rust EntitySnapshot (32 bytes).
 //
 // Slot HudIdx: X=XP, Y=elixires, Z=aliado próximo, VX=relógio de animação
-// (ou tempo de cinemática), VY=combo, State=modo, Flags=0, HP=vida máxima.
+// (ou tempo de cinemática), VY=combo, State=modo, Flags=santuário ativo (0 = nenhum),
+// HP=vida máxima.
 type Snapshot struct {
 	X     float32 // offset 0
 	Y     float32 // offset 4

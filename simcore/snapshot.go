@@ -41,7 +41,7 @@ func hudSnapshot() Snapshot {
 		VX:    clock,
 		VY:    float32(world.Combo),
 		State: hudMode(),
-		Flags: 0,
+		Flags: uint32(world.Shrine),
 		HP:    life(),
 	}
 }

@@ -43,6 +43,7 @@ func InitCore() {
 	placeGuardians()
 	placeAllies()
 	placePlayer()
+	placeShrines()
 }
 
 func placeTowers() {

@@ -9,12 +9,17 @@ const (
 
 func playerDefeated() bool { return world.HP[PlayerIdx] <= 0 }
 
-// handleRestart reinicia a sessão após derrota ou vitória.
+// handleRestart: após derrota volta ao último santuário ativo (se houver);
+// após vitória, ou sem santuário, reinicia a ilha.
 func handleRestart(mask, justPressed uint32) {
-	if justPressed&InputRestart != 0 && (playerDefeated() || world.Won) {
-		InitCore()
-		world.PrevInput = mask
+	if justPressed&InputRestart == 0 || !(playerDefeated() || world.Won) {
+		return
 	}
+	if playerDefeated() && respawnAtShrine(mask) { // checkpoint.go
+		return
+	}
+	InitCore()
+	world.PrevInput = mask
 }
 
 // updateCinematic liga/desliga e avança a cinemática. Durante a cinemática

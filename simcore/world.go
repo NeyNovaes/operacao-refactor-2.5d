@@ -6,14 +6,15 @@ package main
 // world.HP[i]...), o que mantém o acesso simples e os testes existentes
 // válidos. Cada parte só é alterada pelo arquivo indicado.
 type WorldState struct {
-	entities            // física e geometria das entidades  -> player.go, enemies.go, level.go
-	playerMotion        // locomoção do jogador               -> player.go
-	strikeState         // ritmo de combate e hitstop         -> combat.go, enemies.go
-	progression         // XP, nível e elixires               -> progression.go
-	allyState           // aliados e conversa                 -> allies.go
-	session             // modos de jogo                      -> session.go
-	inputState          // borda de entrada                   -> input.go
-	fight        combat // máquina de golpes                  -> combat.go
+	entities               // física e geometria das entidades  -> player.go, enemies.go, level.go
+	playerMotion           // locomoção do jogador               -> player.go
+	strikeState            // ritmo de combate e hitstop         -> combat.go, enemies.go
+	progression            // XP, nível e elixires               -> progression.go
+	allyState              // aliados e conversa                 -> allies.go
+	session                // modos de jogo                      -> session.go
+	inputState             // borda de entrada                   -> input.go
+	checkpointState        // santuários -> checkpoint.go
+	fight           combat // máquina de golpes                  -> combat.go
 }
 
 // entities: armazenamento SoA indexado pelo contrato (contract.go).

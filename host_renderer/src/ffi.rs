@@ -29,6 +29,13 @@ pub const ONE_SHOT_INPUTS: u32 = INPUT_JUMP
 
 pub const FLAG_ACTIVE: u32 = 1 << 2;
 pub const FLAG_IS_ENEMY: u32 = 1 << 3;
+pub const FLAG_SHRINE_LIT: u32 = 1 << 5;
+
+pub const STATE_PLATFORM: u32 = 10;
+pub const STATE_SHRINE: u32 = 13;
+
+/// Slot de interface: Flags = santuário ativo (0 = nenhum).
+pub const HUD_INDEX: usize = 25;
 
 #[repr(C)]
 #[derive(Copy, Clone, Default, Debug, Pod, Zeroable)]
